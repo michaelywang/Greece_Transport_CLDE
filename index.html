@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greece Trip — Transportation Playbook</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1118;
+  --surface: #171b26;
+  --surface2: #1e2231;
+  --border: #2a2f3e;
+  --text: #e8e6e1;
+  --text-dim: #8a8d98;
+  --accent: #d4956a;
+  --accent2: #6ba3be;
+  --accent3: #8bb87a;
+  --accent4: #c77dba;
+  --warning: #d4a24e;
+  --danger: #c75a5a;
+  --tag-bg: rgba(212,149,106,0.12);
+  --tag-text: #d4956a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  font-weight: 300;
+  min-height: 100vh;
+}
+.container { max-width: 920px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* Header */
+header {
+  text-align: center;
+  padding: 3rem 0 2rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2.5rem;
+}
+header h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.2rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+header .subtitle {
+  color: var(--text-dim);
+  font-size: 0.95rem;
+}
+
+/* Leg sections */
+.leg {
+  margin-bottom: 3rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.leg-header {
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s;
+}
+.leg-header:hover { background: var(--surface2); }
+.leg-number {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: 0.85rem;
+  flex-shrink: 0;
+}
+.leg-number.flight { background: rgba(107,163,190,0.2); color: var(--accent2); }
+.leg-number.ferry { background: rgba(139,184,122,0.2); color: var(--accent3); }
+.leg-number.metro { background: rgba(199,125,186,0.2); color: var(--accent4); }
+.leg-number.taxi { background: rgba(212,149,106,0.2); color: var(--accent); }
+.leg-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.15rem;
+  flex: 1;
+}
+.leg-date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  letter-spacing: 0.02em;
+}
+.leg-toggle {
+  color: var(--text-dim);
+  font-size: 1.2rem;
+  transition: transform 0.3s;
+}
+.leg.open .leg-toggle { transform: rotate(180deg); }
+.leg-body {
+  display: none;
+  padding: 0 1.5rem 1.5rem;
+}
+.leg.open .leg-body { display: block; }
+
+/* Recommendation box */
+.rec {
+  background: var(--surface2);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+}
+.rec-label {
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 0.35rem;
+}
+.rec.alt { border-left-color: var(--accent2); }
+.rec.alt .rec-label { color: var(--accent2); }
+.rec.warn { border-left-color: var(--warning); }
+.rec.warn .rec-label { color: var(--warning); }
+.rec.safe { border-left-color: var(--accent3); }
+.rec.safe .rec-label { color: var(--accent3); }
+
+/* Detail rows */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 0.4rem 1rem;
+  font-size: 0.9rem;
+  margin: 0.75rem 0;
+}
+.detail-grid dt {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+.detail-grid dd { font-weight: 400; }
+
+/* Tags */
+.tag {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+  letter-spacing: 0.02em;
+}
+.tag.blue { background: rgba(107,163,190,0.15); color: var(--accent2); }
+.tag.green { background: rgba(139,184,122,0.15); color: var(--accent3); }
+.tag.purple { background: rgba(199,125,186,0.15); color: var(--accent4); }
+
+/* Steps */
+.steps { margin: 1rem 0; }
+.step {
+  display: flex;
+  gap: 0.85rem;
+  padding: 0.65rem 0;
+  font-size: 0.88rem;
+  border-bottom: 1px solid rgba(42,47,62,0.6);
+}
+.step:last-child { border-bottom: none; }
+.step-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  min-width: 24px;
+  padding-top: 2px;
+}
+.step-text { flex: 1; }
+.step-text strong { font-weight: 500; color: var(--text); }
+.step-text .subtle { color: var(--text-dim); }
+
+/* Cost summary */
+.cost-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.88rem;
+}
+.cost-table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.cost-table td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid rgba(42,47,62,0.4);
+}
+.cost-table .cost-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  color: var(--accent);
+}
+.cost-table tr:last-child td { border-bottom: none; }
+.cost-table .total td {
+  font-weight: 600;
+  border-top: 1px solid var(--border);
+  padding-top: 0.7rem;
+}
+
+/* Section dividers */
+h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1rem;
+  font-weight: 400;
+  margin: 1.5rem 0 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+
+p { margin: 0.5rem 0; font-size: 0.9rem; }
+a { color: var(--accent2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Callout for booking links */
+.booking-links {
+  background: rgba(107,163,190,0.08);
+  border: 1px solid rgba(107,163,190,0.2);
+  border-radius: 8px;
+  padding: 0.85rem 1.1rem;
+  margin: 1rem 0;
+  font-size: 0.88rem;
+}
+.booking-links strong { color: var(--accent2); font-weight: 500; }
+
+/* Summary footer */
+.summary {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 1.5rem;
+  margin-top: 2rem;
+}
+.summary h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.35rem;
+  margin-bottom: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .container { padding: 1rem; }
+  header h1 { font-size: 1.6rem; }
+  .detail-grid { grid-template-columns: 1fr; gap: 0.2rem; }
+  .detail-grid dt { margin-top: 0.4rem; }
+  .leg-date { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>Greece Transportation Playbook</h1>
+  <p class="subtitle">May 31 – June 9, 2026 &nbsp;·&nbsp; 5 travelers &nbsp;·&nbsp; Flights, Ferries & Local Transfers</p>
+</header>
+
+<!-- ========== LEG 0: ARRIVAL ========== -->
+<div class="leg open">
+  <div class="leg-header" onclick="toggle(this)">
+    <div class="leg-number flight">0</div>
+    <div class="leg-title">ATH Airport → Koukaki Airbnb</div>
+    <div class="leg-date">SUN MAY 31</div>
+    <div class="leg-toggle">▾</div>
+  </div>
+  <div class="leg-body">
+    <p>You land at ATH at <strong>4:00 PM</strong>. After passport control and baggage claim, expect to be ready to leave by ~4:45–5:00 PM.</p>
+
+    <div class="rec">
+      <div class="rec-label">Recommended — Metro</div>
+      <p><strong>Line 3 (Blue Line)</strong> from <span class="tag blue">Αεροδρόμιο (Airport)</span> → <span class="tag purple">Συνταγμα (Syntagma)</span>, then transfer to <strong>Line 2 (Red Line)</strong> direction Ελληνικό → one stop to <span class="tag purple">Συγγρού-Φιξ (Syngrou-Fix)</span>.</p>
+    </div>
+
+    <dl class="detail-grid">
+      <dt>Duration</dt><dd>~55 min total (40 min Line 3 + transfer + 2 min Line 2)</dd>
+      <dt>Frequency</dt><dd>Line 3 airport trains every 30 min; last train ~11:30 PM</dd>
+      <dt>Ticket</dt><dd>€10/person one-way airport ticket (special fare — regular €1.20 tickets won't work)</dd>
+      <dt>Cost for 5</dt><dd>€50 total</dd>
+      <dt>Walk to Airbnb</dt><dd>~5–8 min walk from Syngrou-Fix station to your Koukaki apartment (the station is essentially at your door)</dd>
+    </dl>
+
+    <div class="rec alt">
+      <div class="rec-label">Alternative — Taxi or Private Transfer</div>
+      <p>Taxi from ATH to Koukaki costs a <strong>flat €40 daytime rate</strong> (set by law), but a standard sedan taxi fits only 3 passengers + luggage. For 5 people, you'd need <strong>two taxis (~€80 total)</strong> or a <strong>pre-booked van/minibus (~€65–85)</strong>. Travel time: ~35–50 min depending on traffic.</p>
+    </div>
+
+    <div class="booking-links">
+      <strong>Pre-book van option:</strong> <a href="https://www.welcomepickups.com" target="_blank">WelcomePickups.com</a> — search ATH → Koukaki, select 6-seater van. Also check <a href="https://www.athenstransfers.com" target="_blank">AthensTransfers.com</a>.
+    </div>
+
+    <div class="rec safe">
+      <div class="rec-label">My Take</div>
+      <p>Metro is the cleanest play here. You arrive mid-afternoon so trains will be running, it's faster than fighting highway traffic, and 5 people with bags on the metro is doable (Syngrou-Fix is two easy transfers from the airport, not a haul). Save the van budget for departure days when timing is tight.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== LEG 1: ATHENS → NAXOS ========== -->
+<div class="leg open">
+  <div class="leg-header" onclick="toggle(this)">
+    <div class="leg-number flight">1</div>
+    <div class="leg-title">Athens → Naxos</div>
+    <div class="leg-date">WED JUN 3</div>
+    <div class="leg-toggle">▾</div>
+  </div>
+  <div class="leg-body">
+
+    <h3>The Flight (Recommended)</h3>
+    <p>Two airlines fly ATH → JNX nonstop: <strong>Olympic Air</strong> (operated by Aegean) and <strong>Sky Express</strong>. Flight time is ~40–50 min on ATR 72 turboprops. Typical departure times on Wednesdays include early morning (~6:10 AM), midday, and late afternoon (~7:05 PM). In June, there are typically 2–3 flights per day.</p>
+
+    <div class="rec">
+      <div class="rec-label">Best Flight — Late Morning or Early Afternoon Departure</div>
+      <p>Target a departure around <strong>10:00 AM–1:00 PM</strong> if available — this gives you a relaxed Athens morning, and you arrive in Naxos with a full afternoon ahead. If only early morning (6:10 AM) and late afternoon (7:05 PM) are available, the <strong>late afternoon flight</strong> is better for your group: enjoy a final Athens morning, fly at ~7 PM, arrive by ~8 PM with time for a harborfront dinner.</p>
+    </div>
+
+    <dl class="detail-grid">
+      <dt>Airlines</dt><dd>Olympic Air (OA) / Sky Express (GQ)</dd>
+      <dt>Flight time</dt><dd>40–50 minutes</dd>
+      <dt>Price range</dt><dd>€50–90 per person one-way in June (book sooner = cheaper)</dd>
+      <dt>Cost for 5</dt><dd>~€250–450 total, depending on timing and availability</dd>
+      <dt>Baggage</dt><dd>Olympic/Aegean includes 1 cabin bag; checked bags extra (~€15–25). Sky Express "SKY enjoy" includes carry-on + 23kg checked bag (~€70–90/ticket); base "SKY go" is cheaper but cabin bag only.</dd>
+    </dl>
+
+    <div class="booking-links">
+      <strong>Book at:</strong> <a href="https://flights.aegeanair.com/en/flights-from-athens-to-naxos" target="_blank">Aegean / Olympic Air</a> &nbsp;|&nbsp; <a href="https://www.skyexpress.gr/en/flights-from-athens-to-naxos" target="_blank">Sky Express</a> &nbsp;|&nbsp; Compare on <a href="https://www.google.com/travel/flights" target="_blank">Google Flights (ATH → JNX, Jun 3)</a>
+    </div>
+
+    <h3>Part A: Koukaki → ATH Airport</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text"><strong>Walk 5–8 min</strong> from Airbnb to <span class="tag purple">Syngrou-Fix</span> station <span class="subtle">(Metro Line 2, Red)</span></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text"><strong>Line 2 → Syntagma</strong> <span class="subtle">(1 stop, direction Anthoupoli)</span></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text"><strong>Transfer to Line 3 at Syntagma → Airport</strong> <span class="subtle">(direction Αεροδρόμιο). ~40 min ride. Trains every 30 min — check schedule.</span></div>
+      </div>
+      <div class="step">
+        <div class="step-num">—</div>
+        <div class="step-text"><strong>Total:</strong> ~55 min station-to-station. Budget <strong>~70 min door-to-gate</strong>. Airport ticket: €10/person.</div>
+      </div>
+    </div>
+
+    <div class="rec warn">
+      <div class="rec-label">Timing Note</div>
+      <p>For a domestic flight, arrive at ATH 60–75 min before departure. The airport line runs every 30 min, so you must plan around the schedule — missing a train means a 30-min wait. For a ~10 AM flight, leave the apartment by ~7:45 AM. For a ~7 PM flight, leave by ~4:45 PM.</p>
+    </div>
+
+    <h3>Part B: Naxos Airport (JNX) → Naxos Chora Airbnb</h3>
+    <p>Naxos Airport is tiny — about 3 km from Chora. You'll be outside the terminal within minutes of landing.</p>
+
+    <div class="rec">
+      <div class="rec-label">Recommended — Pre-booked Taxi or Van</div>
+      <p>A standard taxi from JNX to Chora costs ~<strong>€15–20</strong>. However, Naxos has only ~33 taxis island-wide, so availability is not guaranteed. For 5 people + luggage, <strong>pre-book a minivan</strong> for ~€25–35. You can use <a href="https://www.welcomepickups.com/naxos/" target="_blank">WelcomePickups</a> or contact a local transfer service. Your Airbnb host may also arrange pickup — worth asking.</p>
+    </div>
+
+    <dl class="detail-grid">
+      <dt>Distance</dt><dd>~3–4 km (10 min drive)</dd>
+      <dt>Taxi cost</dt><dd>~€15–20 (standard 4-seater); may need 2 cars</dd>
+      <dt>Van transfer</dt><dd>~€25–35 pre-booked for group</dd>
+      <dt>Bus option</dt><dd>€1.50/person, but stop is 500m from terminal, no fixed schedule, impractical with 5 + luggage</dd>
+    </dl>
+
+    <div class="rec alt">
+      <div class="rec-label">Why Not the Ferry?</div>
+      <p>The ferry from Piraeus takes 3.5–6 hrs, requires getting from Koukaki to Piraeus port (Metro Line 1 from Monastiraki, ~25 min), and eats a full half-day. A conventional Blue Star is scenic and costs ~€50–60/person, but the flight saves you 4+ hours and avoids the risk of weather delays. The ferry is a great experience — but with limited days in Naxos, the flight is worth the premium.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== LEG 2: NAXOS → SANTORINI ========== -->
+<div class="leg open">
+  <div class="leg-header" onclick="toggle(this)">
+    <div class="leg-number ferry">2</div>
+    <div class="leg-title">Naxos → Santorini</div>
+    <div class="leg-date">SAT JUN 6</div>
+    <div class="leg-toggle">▾</div>
+  </div>
+  <div class="leg-body">
+
+    <h3>The Ferry (Recommended)</h3>
+    <p>This is the right leg to take the ferry. The route is short (1–2.5 hrs), there are many daily sailings in June, and there is no flight connection between Naxos and Santorini. The ferry is your only option — and a good one.</p>
+
+    <div class="rec">
+      <div class="rec-label">Best Pick — Blue Star Ferry (Conventional)</div>
+      <p>The Blue Star departs Naxos around <strong>midday–early afternoon</strong> (exact time varies by schedule release; typically ~2:00–3:30 PM). Duration: <strong>~2 hrs</strong>. It's the most stable vessel — larger, smoother, and has open decks for views of the caldera approach. Economy ticket: ~<strong>€31–40/person</strong>.</p>
+    </div>
+
+    <div class="rec alt">
+      <div class="rec-label">Fast Option — SeaJets High-Speed Catamaran</div>
+      <p>Multiple daily departures. Duration: <strong>~1 hr 5 min to 1.5 hrs</strong>. More expensive (~€60–85/person) and bumpier in wind. Good if you want to maximize morning time in Naxos. Airplane-style seats, no open deck.</p>
+    </div>
+
+    <dl class="detail-grid">
+      <dt>Operators</dt><dd>Blue Star Ferries, SeaJets, Golden Star Ferries</dd>
+      <dt>Daily sailings</dt><dd>Up to 6–8 per day in June</dd>
+      <dt>Duration</dt><dd>1 hr 5 min (fast) to 2.5 hrs (conventional)</dd>
+      <dt>Price range</dt><dd>€31–85/person depending on vessel and seat class</dd>
+      <dt>Cost for 5 (Blue Star)</dt><dd>~€155–200 total (economy seats)</dd>
+    </dl>
+
+    <div class="booking-links">
+      <strong>Book at:</strong> <a href="https://www.ferryhopper.com/en/ferry-routes/direct/naxos-santorini" target="_blank">Ferryhopper.com</a> (best interface, e-tickets) &nbsp;|&nbsp; <a href="https://www.ferryscanner.com" target="_blank">Ferryscanner.com</a>
+    </div>
+
+    <div class="rec warn">
+      <div class="rec-label">Important: Meltemi Wind Warning</div>
+      <p>The open sea between Naxos and Santorini is prone to strong Meltemi winds. In early June, this is <em>less</em> likely than July/August, but still possible. The Blue Star handles rough seas much better than high-speed catamarans. If anyone in your group is sensitive to motion, Blue Star + an economy deck seat (with fresh air access) is the safest choice. Download the <strong>Ferryhopper app</strong> to track your boat's real-time position.</p>
+    </div>
+
+    <h3>Part A: Naxos Chora Airbnb → Naxos Port</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text"><strong>Walk ~10 min</strong> from your Airbnb (near Art Gallery Naxos) to Naxos Port. <span class="subtle">The port is at the northern edge of Chora — it's the same waterfront area. No taxi needed.</span></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text"><strong>Arrive 30–45 min before departure.</strong> <span class="subtle">Wait at a waterfront café rather than on the exposed pier. Board when you see the ferry approaching.</span></div>
+      </div>
+    </div>
+
+    <h3>Part B: Santorini Athinios Port → Karterados Villa</h3>
+    <p>All ferries arrive at <strong>Athinios Port</strong>, which sits at the base of a steep caldera road ~7.5 km from Fira and ~8.5 km from Karterados.</p>
+
+    <div class="rec">
+      <div class="rec-label">Recommended — Pre-booked Van Transfer</div>
+      <p>For 5 people with luggage, a <strong>pre-booked minivan</strong> directly to your Karterados villa is the right move. The port is chaotic in summer — long taxi queues and packed buses. Cost: ~<strong>€30–40 for a private van</strong> to Karterados.</p>
+    </div>
+
+    <dl class="detail-grid">
+      <dt>Distance</dt><dd>Athinios Port → Karterados: ~8.5 km (20 min drive)</dd>
+      <dt>Taxi (if available)</dt><dd>~€25 for a 4-seater; you'd likely need 2 taxis (~€50)</dd>
+      <dt>Pre-booked van</dt><dd>~€30–40 for entire group direct to door</dd>
+      <dt>Bus option</dt><dd>€2.70/person to Fira bus station (bus meets ferry); then walk/taxi 1.5 km to Karterados. Doable but annoying with luggage for 5.</dd>
+    </dl>
+
+    <div class="booking-links">
+      <strong>Pre-book at:</strong> <a href="https://www.welcomepickups.com/santorini/" target="_blank">WelcomePickups</a> &nbsp;|&nbsp; <a href="https://santorini-transfers.gr" target="_blank">Santorini-Transfers.gr</a> &nbsp;|&nbsp; <a href="https://www.santorinitransport.com" target="_blank">SantoriniTransport.com</a>
+    </div>
+  </div>
+</div>
+
+<!-- ========== LEG 3: SANTORINI → ATHENS ========== -->
+<div class="leg open">
+  <div class="leg-header" onclick="toggle(this)">
+    <div class="leg-number flight">3</div>
+    <div class="leg-title">Santorini → Athens</div>
+    <div class="leg-date">MON JUN 8</div>
+    <div class="leg-toggle">▾</div>
+  </div>
+  <div class="leg-body">
+
+    <h3>The Flight (Strongly Recommended)</h3>
+    <p>This is the leg where a flight is non-negotiable. You have a 7:35 AM international flight from ATH on June 9. A ferry (5–8 hrs, possibly delayed) introduces unacceptable risk. A 45-min flight gets you safely back to Athens with time to spare.</p>
+
+    <div class="rec">
+      <div class="rec-label">Best Flight — Early to Mid-Afternoon</div>
+      <p>Target a departure around <strong>1:00–4:00 PM</strong>. This gives you a relaxed Santorini morning (pack, grab brunch in Fira, maybe a final caldera walk), then you fly to Athens, land by ~3–5 PM, and reach your airport hotel by ~4–6 PM with the entire evening free. Multiple airlines fly this route: <strong>Aegean/Olympic</strong>, <strong>Sky Express</strong>, <strong>Ryanair</strong>, and <strong>Volotea</strong>.</p>
+    </div>
+
+    <dl class="detail-grid">
+      <dt>Airlines</dt><dd>Aegean, Sky Express, Ryanair, Volotea</dd>
+      <dt>Flight time</dt><dd>~45 min</dd>
+      <dt>Price range</dt><dd>€40–100/person one-way (Ryanair and Sky Express tend cheapest)</dd>
+      <dt>Cost for 5</dt><dd>~€200–500 total depending on carrier/timing</dd>
+      <dt>Departures per day</dt><dd>Multiple — often 4–6+ flights daily in June</dd>
+    </dl>
+
+    <div class="booking-links">
+      <strong>Book at:</strong> <a href="https://flights.aegeanair.com/en/flights-from-santorini-to-athens" target="_blank">Aegean</a> &nbsp;|&nbsp; <a href="https://www.skyexpress.gr/en/flights-from-santorini-to-athens" target="_blank">Sky Express</a> &nbsp;|&nbsp; <a href="https://www.ryanair.com" target="_blank">Ryanair</a> &nbsp;|&nbsp; <a href="https://www.google.com/travel/flights" target="_blank">Google Flights (JTR → ATH, Jun 8)</a>
+    </div>
+
+    <div class="rec warn">
+      <div class="rec-label">Risk Mitigation</div>
+      <p>Don't book the last flight of the day. If it's cancelled, you have no backup before your 7:35 AM international departure. An <strong>early-to-mid afternoon flight</strong> gives you fallback options: a later evening flight, or worst case, a last-resort overnight ferry. Booking with <strong>Aegean or Olympic</strong> gives the best rebooking options if disrupted — they're the national carrier and have the most frequent departures.</p>
+    </div>
+
+    <h3>Part A: Karterados Villa → Santorini Airport (JTR)</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text"><strong>Pre-booked taxi or van</strong> from villa to JTR airport. <span class="subtle">Distance: ~5–6 km, ~10 min drive. Cost: ~€20 for a sedan or ~€25–30 for a van.</span></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text"><strong>Arrive 60–75 min before departure.</strong> <span class="subtle">JTR is small but security lines can be long in summer. There's minimal seating and no lounge.</span></div>
+      </div>
+    </div>
+
+    <div class="booking-links">
+      <strong>Transfer booking:</strong> <a href="https://santorini-transfers.gr/destinations/villages/karterados/" target="_blank">Santorini-Transfers.gr (Karterados rates from €20.70)</a> &nbsp;|&nbsp; Ask your Airbnb host to arrange.
+    </div>
+
+    <h3>Part B: ATH Airport → Airport Hotel (Chiou 7, Spata)</h3>
+    <div class="rec safe">
+      <div class="rec-label">Easy — Hotel Free Shuttle</div>
+      <p>Your Spata hotel provides a <strong>free airport shuttle every hour on the hour</strong>. After landing at ATH (~45 min flight), collecting bags, and exiting: take the next available shuttle. The hotel is very close to the airport (~5 min drive). You'll be checked in with time for dinner and a full night's sleep before your 7:35 AM departure.</p>
+    </div>
+
+    <dl class="detail-grid">
+      <dt>Shuttle</dt><dd>Free, every hour on the hour, both directions</dd>
+      <dt>Taxi backup</dt><dd>~€10–15 (it's very close to ATH)</dd>
+      <dt>Check-in</dt><dd>Confirm check-in time with the hotel; most airport hotels allow early/flexible check-in. If you land at 3–4 PM, standard check-in should be fine.</dd>
+    </dl>
+
+    <div class="rec warn">
+      <div class="rec-label">June 9 — Morning Departure Protocol</div>
+      <p>Your Norse Atlantic flight departs ATH at <strong>7:35 AM</strong>. For an international flight, arrive ~2.5 hrs early → at ATH by <strong>5:00 AM</strong>. Take the <strong>5:00 AM shuttle</strong> (arrives airport ~5:10). If available, confirm whether the hotel runs a 4:00 AM shuttle for early flights — many airport hotels do. Ask at check-in.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== LEG 4: LOCAL TRANSIT IN ATHENS ========== -->
+<div class="leg open">
+  <div class="leg-header" onclick="toggle(this)">
+    <div class="leg-number metro">4</div>
+    <div class="leg-title">Athens Local Transit (May 31 – Jun 3)</div>
+    <div class="leg-date">3 DAYS</div>
+    <div class="leg-toggle">▾</div>
+  </div>
+  <div class="leg-body">
+    <p>Your Koukaki Airbnb is superbly located — walking distance to the Acropolis and a quick metro ride to almost everything else.</p>
+
+    <h3>Key Metro Routes From Syngrou-Fix</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">📍</div>
+        <div class="step-text"><strong>Acropolis & Acropolis Museum:</strong> Walk. ~10–15 min from Koukaki up the south slope. No transit needed.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">📍</div>
+        <div class="step-text"><strong>National Archaeological Museum:</strong> Metro Line 2 from <span class="tag purple">Syngrou-Fix</span> → <span class="tag purple">Omonia</span> (4 stops, direction Anthoupoli, ~8 min). Walk 10 min north on 28 Oktovriou (Patision) Ave. Alternatively: <span class="tag purple">Syngrou-Fix</span> → <span class="tag purple">Victoria</span> (5 stops) — museum is 5 min walk from Victoria.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">📍</div>
+        <div class="step-text"><strong>Plaka & Monastiraki:</strong> Walk. ~15–20 min from Koukaki through the pedestrian streets north of Acropolis. Or Metro Line 2 to Syntagma (1 stop) and walk south.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">📍</div>
+        <div class="step-text"><strong>Central Market (Varvakios):</strong> Metro to Monastiraki or Omonia, then short walk. ~15 min total.</div>
+      </div>
+    </div>
+
+    <h3>Ticket Options</h3>
+    <dl class="detail-grid">
+      <dt>Single ride</dt><dd>€1.20 (valid 90 min, all modes except airport)</dd>
+      <dt>24-hour pass</dt><dd>€4.10 (unlimited rides, all modes except airport)</dd>
+      <dt>5-day tourist pass</dt><dd>€8.00 (great value if you ride often)</dd>
+      <dt>Airport single</dt><dd>€10 | Airport return: €18 (valid 7 days)</dd>
+      <dt>Tap2Ride</dt><dd>Tap any contactless Visa/Mastercard at turnstile. Standard fares apply with a €4.10 daily cap. Simplest option.</dd>
+    </dl>
+
+    <div class="rec safe">
+      <div class="rec-label">Best Strategy</div>
+      <p>For 3 days in Athens, the <strong>Tap2Ride contactless card</strong> system is the easiest. Just tap your card at every turnstile. You'll never pay more than €4.10/day for city rides. Buy separate €10 airport tickets for your two airport trips (arrival + departure to JNX). Athens' historic center is very walkable from Koukaki — you may only need the metro 2–3 times total.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== LEG 5: LOCAL TRANSIT SANTORINI ========== -->
+<div class="leg open">
+  <div class="leg-header" onclick="toggle(this)">
+    <div class="leg-number taxi">5</div>
+    <div class="leg-title">Santorini Local Transit (Jun 6 – Jun 8)</div>
+    <div class="leg-date">2 DAYS</div>
+    <div class="leg-toggle">▾</div>
+  </div>
+  <div class="leg-body">
+    <p>Santorini has no metro or rail. Your options are the KTEL bus network (hub-and-spoke from Fira), taxis (limited — only ~25 on the island), and pre-booked transfers.</p>
+
+    <h3>From Karterados to Key Destinations</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">📍</div>
+        <div class="step-text"><strong>Fira (center):</strong> ~1.5 km walk or quick bus/taxi. Bus from Karterados stop → Fira: €1.80. Taxi: ~€5–8.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">📍</div>
+        <div class="step-text"><strong>Firostefani:</strong> Walk through Fira (~25 min from Karterados). No bus needed — it's the caldera path walk between Fira and Imerovigli.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">📍</div>
+        <div class="step-text"><strong>Oia (sunset):</strong> Bus from Fira → Oia: €1.80, ~25 min. Runs every 20–30 min in summer. Last bus back ~11:30 PM in peak season. <em>For sunset, take ~6:00 PM bus to Oia, watch sunset, take bus or taxi back.</em></div>
+      </div>
+      <div class="step">
+        <div class="step-num">📍</div>
+        <div class="step-text"><strong>Akrotiri (archaeological site):</strong> Bus from Fira → Akrotiri: €1.80, ~30 min. Runs every 30–60 min. Return same way.</div>
+      </div>
+    </div>
+
+    <div class="rec">
+      <div class="rec-label">Recommended Approach for 2 Days</div>
+      <p>With only 2 nights in Santorini and a group of 5, lean toward <strong>buses for Fira/Oia/Akrotiri</strong> (cheap and frequent enough) and <strong>pre-booked taxi for the airport transfer</strong>. The Fira-to-Oia caldera walking path is stunning and doesn't require any transport. For Akrotiri, consider a morning bus there + return to Fira by midday. Taxis are very scarce in peak hours — don't rely on hailing one.</p>
+    </div>
+
+    <dl class="detail-grid">
+      <dt>Bus tickets</dt><dd>€1.80–2.70/person per ride, cash only, buy on bus</dd>
+      <dt>Taxi rates</dt><dd>Fixed: Fira→Oia €25, Fira→Akrotiri €20, Fira→Airport €20, Port→Fira €20</dd>
+      <dt>Taxi phone</dt><dd>+30 22860 22555 (main Fira taxi stand)</dd>
+    </dl>
+  </div>
+</div>
+
+
+<!-- ========== COST SUMMARY ========== -->
+<div class="summary">
+  <h2>Estimated Transportation Costs (5 Travelers)</h2>
+  <table class="cost-table">
+    <thead>
+      <tr><th>Leg</th><th>Mode</th><th>Est. Cost (Total)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>ATH Airport → Koukaki</td><td>Metro</td><td class="cost-val">€50</td></tr>
+      <tr><td>Koukaki → ATH Airport (Jun 3)</td><td>Metro</td><td class="cost-val">€50</td></tr>
+      <tr><td>ATH → Naxos flight</td><td>Olympic/Sky Express</td><td class="cost-val">€250–450</td></tr>
+      <tr><td>JNX Airport → Chora Airbnb</td><td>Pre-booked van</td><td class="cost-val">€25–35</td></tr>
+      <tr><td>Naxos → Santorini ferry</td><td>Blue Star economy</td><td class="cost-val">€155–200</td></tr>
+      <tr><td>Athinios Port → Karterados</td><td>Pre-booked van</td><td class="cost-val">€30–40</td></tr>
+      <tr><td>Karterados → JTR Airport (Jun 8)</td><td>Pre-booked taxi/van</td><td class="cost-val">€25–30</td></tr>
+      <tr><td>JTR → ATH flight</td><td>Aegean/Sky/Ryanair</td><td class="cost-val">€200–500</td></tr>
+      <tr><td>ATH Airport → Spata hotel</td><td>Hotel shuttle</td><td class="cost-val">€0</td></tr>
+      <tr><td>Spata hotel → ATH (Jun 9)</td><td>Hotel shuttle</td><td class="cost-val">€0</td></tr>
+      <tr><td>Athens local transit (3 days)</td><td>Metro/walk</td><td class="cost-val">~€40–60</td></tr>
+      <tr><td>Santorini local transit (2 days)</td><td>Bus + 1 taxi</td><td class="cost-val">~€40–70</td></tr>
+      <tr class="total"><td colspan="2"><strong>Estimated Total</strong></td><td class="cost-val">€865–1,485</td></tr>
+    </tbody>
+  </table>
+  <p style="color: var(--text-dim); font-size: 0.82rem; margin-top: 0.5rem;">Range reflects flight price variability. The two inter-island flights are the biggest variable — booking soon locks in the lower end. Ferry and local transit costs are relatively fixed.</p>
+</div>
+
+<!-- ========== BOOKING PRIORITY ========== -->
+<div class="leg" style="margin-top:2rem; border-color: var(--accent);">
+  <div class="leg-header" onclick="toggle(this)" style="background: rgba(212,149,106,0.06);">
+    <div class="leg-number taxi">!</div>
+    <div class="leg-title" style="color: var(--accent);">Booking Priority & Action Items</div>
+    <div class="leg-toggle">▾</div>
+  </div>
+  <div class="leg-body" style="display:block;">
+    <div class="steps">
+      <div class="step">
+        <div class="step-num" style="color:var(--danger); font-weight:600;">1</div>
+        <div class="step-text"><strong>Book Jun 8 Santorini → Athens flight NOW.</strong> This is your highest-risk leg. Seats sell out in June. Book with Aegean if possible (best rebooking network). Target early-to-mid afternoon. Don't book the last flight of the day.</div>
+      </div>
+      <div class="step">
+        <div class="step-num" style="color:var(--warning); font-weight:600;">2</div>
+        <div class="step-text"><strong>Book Jun 3 Athens → Naxos flight.</strong> Fewer daily flights than Santorini route, so availability is more limited. Check Olympic/Aegean and Sky Express. Choose a time that fits your Athens checkout rhythm.</div>
+      </div>
+      <div class="step">
+        <div class="step-num" style="color:var(--accent3); font-weight:600;">3</div>
+        <div class="step-text"><strong>Book Jun 6 Naxos → Santorini ferry</strong> on <a href="https://www.ferryhopper.com" target="_blank">Ferryhopper.com</a>. Economy Blue Star seats rarely sell out, but booking ahead guarantees your preferred time. E-tickets delivered to your phone.</div>
+      </div>
+      <div class="step">
+        <div class="step-num" style="color:var(--text-dim); font-weight:600;">4</div>
+        <div class="step-text"><strong>Pre-book three private transfers:</strong> (a) JNX Airport → Naxos Chora, (b) Santorini Athinios Port → Karterados villa, (c) Karterados → JTR Airport. Use WelcomePickups or Santorini-Transfers.gr. These can wait a few weeks but don't leave them for last minute in summer.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+function toggle(el) {
+  el.closest('.leg').classList.toggle('open');
+}
+</script>
+</body>
+</html>
